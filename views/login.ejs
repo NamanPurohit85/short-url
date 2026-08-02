@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login</title>
+</head>
+<style>
+  body {
+    font-family: "Times New Roman", Times, serif;
+  }
+
+  .error {
+    color: red;
+    margin-bottom: 8px;
+  }
+</style>
+
+<body>
+  <h1>Login Page</h1>
+
+  <%# ✅ Display login error if present %>
+  <% if (locals.error) { %>
+  <p class="error"><%= error %></p>
+  <% } %>
+
+  <form action="/user/login" method="post">
+    <label for="email">Email</label>
+    <input type="text" name="email" id="email" required />
+    <label for="password">Password</label>
+    <input type="password" name="password" id="password" required />
+    <button type="submit">Login</button>
+  </form>
+</body>
+
+<form action="/signup">
+<button>SignUp</button>
+</form>
+
+</html>
