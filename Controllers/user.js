@@ -10,7 +10,7 @@ async function handleUserSignup(req, res) {
   }
 
   try {
-    const hashPassword = await bcrypt.hash(password, 10);
+    const hashPassword = await bcrypt.hash(password, process.env.salt);
     await User.create({
       name,
       email: email.toLowerCase().trim(),
