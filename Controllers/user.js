@@ -1,4 +1,5 @@
 const User = require("../Models/user");
+const bcrypt = require("bcrypt");
 const { setUser } = require("../service/auth");
 
 async function handleUserSignup(req, res) {
@@ -9,18 +10,35 @@ async function handleUserSignup(req, res) {
   }
 
   try {
-    await User.create({ name, email, password });
+    const hashPassword = await bcrypt.hash(password, 10);
+    await User.create({
+      name,
+      email: email.toLowerCase().trim(),
+      password: hashPassword,
+    });
     return res.redirect("/login");
   } catch (err) {
-    return res.render("signup", { error: "Email already in use" });
+    if (err.code === 11000) {
+      return res.render("signup", { error: "Email already in use" });
+    }
+    console.error(err);
+    return res.render("signup", {
+      error: "Something went wrong, please try again",
+    });
   }
 }
 
 async function handleUserLogin(req, res) {
   const { email, password } = req.body;
-  const user = await User.findOne({ email, password });
+  const user = await User.findOne({ email: email?.toLowerCase().trim() });
 
   if (!user) {
+    return res.render("login", { error: "Invalid username or password" });
+  }
+
+  const isMatch = await bcrypt.compare(password, user.password);
+
+  if (!isMatch) {
     return res.render("login", { error: "Invalid username or password" });
   }
 
